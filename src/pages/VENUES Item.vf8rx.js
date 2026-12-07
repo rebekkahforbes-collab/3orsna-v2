@@ -245,6 +245,8 @@ async function build(venue) {
         wixData.queryReferenced('Venues', venue._id, 'Promotions_venue').catch(() => ({ items: [] }))
     ]);
 
+    // The full row's contact details and switches (the dataset copy can lack them).
+    if (vendorRes && vendorRes.venue) venue = Object.assign({}, venue, vendorRes.venue);
     const vendor = (vendorRes && vendorRes.vendor) || null;
     const canClaim = !!(vendorRes && vendorRes.canClaim);
 
@@ -285,7 +287,7 @@ async function build(venue) {
     if (venue.cateringPolicy) push('Catering policy', venue.cateringPolicy, ICON.cateringPolicy);
     if (venue.parking) push('Parking', venue.parking, ICON.parking);
     if (venue.city) push('City', venue.city, ICON.locationType);
-    if (yes(venue.showAddress) && venue.address) push('Address', venue.address, ICON.locationType);
+    // The street address is in the venue's contact card.
     if (num(venue.distanceFrom7thCircleKm) != null) push('From 7th Circle', `${num(venue.distanceFrom7thCircleKm)} km`, ICON.locationType);
 
     // ---- amenities ----
@@ -437,9 +439,15 @@ async function build(venue) {
             highlights: buildHighlights(venue),
             priceHeadline,
             priceCaption,
-            phone: yes(venue.showPhone) ? textOrNull(venue.phoneContact || (vendor && vendor.phone)) : null,
-            email: yes(venue.showEmail) ? textOrNull(venue.emailContact || (vendor && vendor.email)) : null,
-            website: website(venue.websiteUrl),
+            // The venue's own contact card — only the venue's details (the vendor's
+            // come from their account, in the vendor box), each by its switch.
+            venueContact: {
+                mobile:   yes(venue.showPhone)    ? textOrNull(venue.phoneContact)  : null,
+                landline: yes(venue.showLandline) ? textOrNull(venue.venueLandline) : null,
+                email:    yes(venue.showEmail)    ? textOrNull(venue.emailContact)  : null,
+                address:  yes(venue.showAddress)  ? textOrNull(venue.address)       : null,
+                website:  website(venue.websiteUrl)
+            },
             videoUrl: venue.videoUrl || null,
             claimable: canClaim,   // only the vendor this venue was set aside for
             backUrl: ROUTE_VENUES,
