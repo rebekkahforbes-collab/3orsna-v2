@@ -5,6 +5,7 @@ Everything below is already in this package. `00-START-HERE.md` is the setup gui
 ## December 2026 additions
 - **Free for everyone:** paid plans are on hold. The "Premium" label and lock are gone from the builder; every couple can save their invitation as an image and send WhatsApp invitations. Having an account is the only requirement.
 - **Vendor previous work:** vendors add up to 12 photos of past weddings in the dashboard's Account tab. They show under the vendor's card on every venue page. New field **VendorProfiles → `previousWork`** (Media gallery).
+- **Vendor box on venue pages:** the vendor's details now sit in their own distinct box, and every item except the name can be hidden on its own: photo, role, about, phone, email and previous work. New fields **VendorProfiles → `showPosition`, `showAbout`, `showWork`** (Boolean).
 - **3orsna WhatsApp number** set in `config.js` (`WA.businessNumber`, +962 77 576 2979) and shown to couples in the guest list's send panel.
 
 ## November 2026 additions
@@ -62,7 +63,7 @@ Everything below is already in this package. `00-START-HERE.md` is the setup gui
 - `talent-submit.html` (BECOME A WEDDING TALENT) and `adminReview.jsw` — see `7-retired/README.md`.
 
 ## Still to do on the site
-0. **December additions:** add **VendorProfiles → `previousWork`** (Media gallery). Connect the WhatsApp number in Meta (see `00-START-HERE.md` §8).
+0. **December additions:** add **VendorProfiles → `previousWork`** (Media gallery) and **`showPosition`, `showAbout`, `showWork`** (Boolean). Connect the WhatsApp number in Meta (see `00-START-HERE.md` §8).
 0. **November additions:** add **VendorProfiles → `showImage`, `showPhone`, `showEmail`** (Boolean) and **Weddings → `cardImageUrl`, `inviteMessage`** (Text); re-submit the **`wedding_invitation`** template in WhatsApp Manager with an Image header and the new body (en + ar); VendorProfiles read permission can now be Admin.
 1. **CMS:** add **Weddings → `ownArtworkUrl`** (Text).
 2. **Triggered email:** create **`VENUE_CLAIM_INVITE`** (variables `venueName`, `signupUrl`); the take-down/restore emails use `name`, `listingTitle`, `reason`.

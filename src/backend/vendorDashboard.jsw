@@ -304,8 +304,11 @@ export async function getVendorDashboard() {
             image: media(profile.image, 200, 200),
             // What the contact card on venue pages shows. The name always shows.
             showImage: profile.showImage !== false,
+            showPosition: profile.showPosition !== false,
+            showAbout: profile.showAbout !== false,
             showPhone: profile.showPhone !== false,
             showEmail: profile.showEmail !== false,
+            showWork: profile.showWork !== false,
             previousWork: workList(profile.previousWork).map((ref) => ({ ref, thumb: media(ref, 300, 300) }))
         },
         venues,
@@ -438,7 +441,7 @@ export async function saveVendorProfile(patch) {
         description: str(patch.about, 1000)
     };
     // Contact card on venue pages: photo, phone and email can each be hidden.
-    ['showImage', 'showPhone', 'showEmail'].forEach((k) => { if (typeof patch[k] === 'boolean') next[k] = patch[k]; });
+    ['showImage', 'showPosition', 'showAbout', 'showPhone', 'showEmail', 'showWork'].forEach((k) => { if (typeof patch[k] === 'boolean') next[k] = patch[k]; });
     // Profile photo: undefined = keep, null = remove, a Wix Media address = replace.
     if (patch.image === null) next.image = null;
     else if (typeof patch.image === 'string' && /^(wix:image:\/\/|https:\/\/static\.wixstatic\.com\/)/.test(patch.image)) next.image = patch.image;

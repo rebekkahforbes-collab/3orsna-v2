@@ -151,9 +151,10 @@ export async function sendInquiry(venueId, form) {
     }
 }
 
-/* The contact card on a venue page: the vendor's name always, plus photo, phone
-   and email only where the vendor has switched them on (VendorProfiles
-   showImage / showPhone / showEmail; missing = shown). Read here, server-side,
+/* The vendor box on a venue page: the vendor's name always; photo, role, about,
+   phone, email and previous work only where the vendor has them switched on
+   (VendorProfiles showImage / showPosition / showAbout / showPhone / showEmail /
+   showWork; missing = shown). Read here, server-side,
    so a hidden phone or email never reaches the browser. */
 function workList(v) {
     if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = v.split(/[\s,]+/); } }
@@ -170,12 +171,12 @@ export async function getVenueVendor(venueId) {
         if (!v) return { ok: true, vendor: null };
         return { ok: true, vendor: {
             name: v.title || '',
-            position: v.vendorPosition || '',
-            about: v.description || '',
+            position: v.showPosition === false ? '' : (v.vendorPosition || ''),
+            about: v.showAbout === false ? '' : (v.description || ''),
             image: v.showImage === false ? null : (v.image || null),
             phone: v.showPhone === false ? null : (v.phoneNumber || null),
             email: v.showEmail === false ? null : (v.email || null),
-            previousWork: workList(v.previousWork)
+            previousWork: v.showWork === false ? [] : workList(v.previousWork)
         } };
     } catch (err) {
         console.error('[venueInquiry] getVenueVendor failed:', err);

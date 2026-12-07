@@ -105,12 +105,12 @@ Also:
 |---|---|
 | `image` | Image |
 | `venues` | **Multi-ref → Venues** |
-| `showImage`, `showPhone`, `showEmail` | Boolean |
+| `showImage`, `showPosition`, `showAbout`, `showPhone`, `showEmail`, `showWork` | Boolean |
 | `previousWork` | Media gallery |
 
 Rows are matched to vendors by `email`, which must be their login email.
 
-`showImage`, `showPhone` and `showEmail` control the contact card on the vendor's venue pages; the vendor sets them on their dashboard (Account tab). Empty means shown. The name always shows. `previousWork` holds up to 12 photos of weddings the vendor has hosted, added on the dashboard and shown under their card on every venue page.
+The six `show…` switches control what the vendor box on their venue pages shows: photo, role, about, phone, email and previous work. The vendor sets them on their dashboard (Account tab). Empty means shown. The name always shows. `previousWork` holds up to 12 photos of weddings the vendor has hosted, added on the dashboard and shown under their card on every venue page.
 
 **Catering:**
 
