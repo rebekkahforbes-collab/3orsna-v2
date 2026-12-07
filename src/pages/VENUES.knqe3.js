@@ -106,10 +106,13 @@ function imageUrl(raw, w = 720, h = 540) {
     return `https://static.wixstatic.com/media/${fileId}/v1/fill/w_${w},h_${h},al_c,q_80/file.jpg`;
 }
 
+// Numbers on Venues may be stored as text with units ("55 JOD", "1,200").
+// Read the first number in the value, whatever the field type.
 function toNumber(v) {
     if (v === null || v === undefined || v === '') return null;
-    const n = Number(v);
-    return isNaN(n) ? null : n;
+    if (typeof v === 'number') return isNaN(v) ? null : v;
+    const m = String(v).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+    return m ? Number(m[0]) : null;
 }
 
 function shape(v) {
@@ -142,17 +145,15 @@ async function setup() {
     let locationTypes = FALLBACK_LOCATION_TYPES;
 
     try {
-        const res = await liveVenues()
-            .limit(1000)
-            .find();
+        const items = await allLive();
 
-        cities = [...new Set(res.items.map((v) => v.city).filter(Boolean))].sort();
+        cities = [...new Set(items.map((v) => String(v.city || '').trim()).filter(Boolean))].sort();
 
-        const found = [...new Set(res.items.map((v) => v.locationType).filter(Boolean))].sort();
+        const found = [...new Set(items.map((v) => String(v.locationType || '').trim()).filter(Boolean))].sort();
         if (found.length) locationTypes = found;
 
         const total = await wixData.query('Venues').count();
-        console.log(`[venues] ${res.totalCount} of ${total} venues have visibility === true`);
+        console.log(`[venues] ${items.length} of ${total} venues are live`);
 
     } catch (err) {
         console.error('[venues] could not read filter options:', err);
@@ -168,36 +169,56 @@ async function setup() {
 }
 
 // --------------------------------------------------------------------------
+// Filtering happens here, on the live venues, rather than in the database
+// query: the number fields hold text on this site ("55 JOD"), which the
+// database compares alphabetically, and a query also drops every venue that
+// leaves an optional field empty. Venues that don't state a value are kept.
+let ALL = null;                                   // live venues, loaded once per visit
+async function allLive() {
+    if (ALL) return ALL;
+    let res = await liveVenues().limit(1000).find();
+    let items = res.items;
+    while (res.hasNext()) { res = await res.next(); items = items.concat(res.items); }
+    ALL = items;
+    return ALL;
+}
+const norm = (x) => String(x == null ? '' : x).trim().toLowerCase();
+function tagsOf(v) {
+    const t = v.venueTypes;
+    if (Array.isArray(t)) return t.map(norm);
+    if (typeof t === 'string') return t.split(/[,|]/).map(norm).filter(Boolean);
+    return [];
+}
+function matches(v, f) {
+    if (f.city && norm(v.city) !== norm(f.city)) return false;
+    if (f.locationType && norm(v.locationType) !== norm(f.locationType)) return false;
+    const max = toNumber(v.maximumGuests), min = toNumber(v.minimumGuests);
+    // Capacity overlap: the venue can hold at least guestsFrom, and doesn't
+    // require more than guestsTo.
+    if (isNum(f.guestsFrom) && max !== null && max < f.guestsFrom) return false;
+    if (isNum(f.guestsTo) && min !== null && min > f.guestsTo) return false;
+    const price = toNumber(v.pricePerGuestJod);
+    if (isNum(f.budget) && price !== null && price > f.budget) return false;
+    if (f.venueTypes && f.venueTypes.length) {
+        const want = f.venueTypes.map(norm), have = tagsOf(v);
+        if (!want.some((w) => have.includes(w))) return false;
+    }
+    return true;
+}
+
 async function search(f, skip) {
     try {
-        let q = liveVenues();
-
-        if (f.city) q = q.eq('city', f.city);
-        if (f.locationType) q = q.eq('locationType', f.locationType);
-
-        // Capacity overlap — your original logic, kept.
-        if (isNum(f.guestsFrom)) q = q.ge('maximumGuests', f.guestsFrom);
-        if (isNum(f.guestsTo))   q = q.le('minimumGuests', f.guestsTo);
-
-        if (isNum(f.budget)) q = q.le('pricePerGuestJod', f.budget);
-
-        if (f.venueTypes && f.venueTypes.length) {
-            q = q.hasSome('venueTypes', f.venueTypes);
-        }
-
-        const res = await q
-            .ascending('venueName')
-            .skip(skip)
-            .limit(PAGE_SIZE)
-            .find();
+        const hits = (await allLive()).filter((v) => matches(v, f))
+            .sort((a, b) => norm(a.venueName || a.title).localeCompare(norm(b.venueName || b.title)));
+        const pageItems = hits.slice(skip, skip + PAGE_SIZE);
 
         send({
             type: 'venues:results',
-            items: res.items.map(shape),
-            total: res.totalCount,
+            items: pageItems.map(shape),
+            total: hits.length,
             skip,
             pageSize: PAGE_SIZE,
-            hasMore: skip + res.items.length < res.totalCount
+            hasMore: skip + pageItems.length < hits.length
         });
 
         writeUrlFilters(f, Math.floor(skip / PAGE_SIZE) + 1);
@@ -271,7 +292,9 @@ function readUrlFilters() {
 //
 //  STILL WORTH FIXING IN THE DATA
 //
-//  6. pricePerGuestJod holds strings, because the original listing form
+//  6. (Handled since December 2026: filtering now runs on the loaded venues,
+//     reading numbers with toNumber(), so text values no longer break it.)
+//     pricePerGuestJod holds strings, because the original listing form
 //     inserted it without Number(). le() on a text column compares
 //     alphabetically, so a budget of 30 hides venues priced at 9 and shows ones
 //     priced at 300. The card display works either way, so this will look fine
