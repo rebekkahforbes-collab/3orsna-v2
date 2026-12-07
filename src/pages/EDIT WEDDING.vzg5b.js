@@ -39,6 +39,7 @@ $w.onReady(() => {
         const r = await cardDownloadUrl(msg.url, msg.name).catch(() => null);
         const go = (r && r.url) || (typeof msg.url === 'string' && /^https:\/\/static\.wixstatic\.com\//.test(msg.url) ? msg.url : '');
         if (go) wixLocationFrontend.to(go);
+        frame.postMessage({ type: '3orsna:downloaded', ok: !!go });
         break;
       }
       case '3orsna:scrollTop':                          // publish banner → bring the top of the builder into view
