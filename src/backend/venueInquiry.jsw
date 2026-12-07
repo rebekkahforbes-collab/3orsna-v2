@@ -163,13 +163,29 @@ function workList(v) {
         .filter((u) => /^(wix:image:\/\/v1\/|https:\/\/static\.wixstatic\.com\/media\/)/.test(u)).slice(0, 12);
 }
 
+/* canClaim: "Claim this profile" shows only to a signed-in vendor whose email
+   the site owner put on this venue for claiming (toBeClaimedByEmail), while it
+   is still unclaimed. The email itself never leaves the server. */
+async function canClaimVenue(venue) {
+    try {
+        if (!venue || venue.reference || venue.venueClaimed === true) return false;
+        const target = String(venue.toBeClaimedByEmail || '').trim().toLowerCase();
+        if (!target) return false;
+        const who = await caller();
+        if (!who.member || who.role !== 'vendor') return false;
+        return String(who.member.loginEmail || '').trim().toLowerCase() === target;
+    } catch (e) { return false; }
+}
+
 export async function getVenueVendor(venueId) {
     try {
         const venue = await wixData.get('Venues', String(venueId || ''), { suppressAuth: true });
-        if (!venue || !venue.reference) return { ok: true, vendor: null };
-        const v = await wixData.get('VendorProfiles', venue.reference, { suppressAuth: true });
-        if (!v) return { ok: true, vendor: null };
-        return { ok: true, vendor: {
+        if (!venue) return { ok: true, vendor: null, canClaim: false };
+        const ref = venue.reference && typeof venue.reference === 'object' ? venue.reference._id : venue.reference;
+        if (!ref) return { ok: true, vendor: null, canClaim: await canClaimVenue(venue) };
+        const v = await wixData.get('VendorProfiles', ref, { suppressAuth: true });
+        if (!v) return { ok: true, vendor: null, canClaim: false };
+        return { ok: true, canClaim: false, vendor: {
             name: v.title || '',
             position: v.showPosition === false ? '' : (v.vendorPosition || ''),
             about: v.showAbout === false ? '' : (v.description || ''),
@@ -180,7 +196,7 @@ export async function getVenueVendor(venueId) {
         } };
     } catch (err) {
         console.error('[venueInquiry] getVenueVendor failed:', err);
-        return { ok: false, vendor: null };
+        return { ok: false, vendor: null, canClaim: false };
     }
 }
 
