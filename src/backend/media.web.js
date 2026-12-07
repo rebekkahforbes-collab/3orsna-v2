@@ -30,3 +30,18 @@ export const uploadImage = webMethod(Permissions.SiteMember, async (dataUrl, nam
     return { ok: false, reason: String((e && e.message) || e).slice(0, 120) };
   }
 });
+/* A download link for the couple's invitation JPG. Wix Media sends it as an
+   attachment, so the browser saves it and the page stays where it is. */
+export const cardDownloadUrl = webMethod(Permissions.SiteMember, async (url, name) => {
+  const clean = safeImg(url);
+  const m = /^https:\/\/static\.wixstatic\.com\/media\/([^/?#]+)/.exec(clean);
+  if (!m) return { ok: false, reason: 'badUrl' };
+  const fileName = String(name || '3orsna-invitation.jpg').replace(/[^\w.\-]+/g, '_').slice(0, 80) || '3orsna-invitation.jpg';
+  for (const id of [m[1], `wix:image://v1/${m[1]}/${fileName}`]) {
+    try {
+      const dl = await mediaManager.getDownloadUrl(id, undefined, fileName);
+      if (dl) return { ok: true, url: dl };
+    } catch (e) { console.warn('cardDownloadUrl:', id, String((e && e.message) || e)); }
+  }
+  return { ok: false, reason: 'noDownloadUrl', url: clean };   // the page opens the image itself instead
+});
