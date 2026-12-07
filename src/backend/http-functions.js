@@ -11,6 +11,7 @@ import { secretValue } from 'backend/whatsapp';
 import { handleWebhook } from 'backend/data';
 import { html as adminDashboard } from 'backend/iframes/admin-dashboard';
 import { html as coupleDashboard } from 'backend/iframes/couple-dashboard';
+import { html as editVenue } from 'backend/iframes/edit-venue';
 import { html as guestList } from 'backend/iframes/guest-list';
 import { html as homeLatest } from 'backend/iframes/home-latest';
 import { html as signup } from 'backend/iframes/signup';
@@ -65,6 +66,7 @@ export async function post_whatsapp(request) {
 const IFRAMES = {
     'admin-dashboard': adminDashboard,
     'couple-dashboard': coupleDashboard,
+    'edit-venue': editVenue,
     'guest-list': guestList,
     'home-latest': homeLatest,
     'signup': signup,
