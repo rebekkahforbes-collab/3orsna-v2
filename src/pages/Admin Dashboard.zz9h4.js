@@ -9,6 +9,8 @@ import wixLocationFrontend from 'wix-location-frontend';
 import { ROUTES } from 'public/routes';
 import { adminWhoAmI, adminOverview, adminList, adminAct, adminChoices, adminUploadPhoto, adminCreateVenue } from 'backend/admin.web';
 
+import ppLocation from 'wix-location-frontend';
+
 const CALLS = {
   overview: adminOverview, list: adminList, act: adminAct, choices: adminChoices,
   upload: adminUploadPhoto, createVenue: adminCreateVenue
@@ -39,4 +41,17 @@ $w.onReady(() => {
         break;
     }
   });
+});
+
+// ----------------------------------------------------------------------------
+// Real links: the iframe asks for the site's address so every link inside it
+// shows the real URL (never the iframe's filesusr.com address), and asks the
+// page to navigate when a link is clicked.
+$w.onReady(() => {
+    const ppFrame = $w('#adminFrame');
+    ppFrame.onMessage(({ data: m }) => {
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'pp:needBase') ppFrame.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
+        if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+    });
 });

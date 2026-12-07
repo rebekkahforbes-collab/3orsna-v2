@@ -20,6 +20,8 @@ import wixData from 'wix-data';
 import wixLocation from 'wix-location';
 import wixWindowFrontend from 'wix-window-frontend';
 
+import ppLocation from 'wix-location-frontend';
+
 const IFRAME    = '#html1';
 const PAGE_SIZE = 9;            // venues per page — numbered pages, not "show more"
 
@@ -307,3 +309,16 @@ function readUrlFilters() {
 //  8. If slug is not a field on Venues, card links fall back to /venue/<_id>.
 //     Point ROUTE_VENUE at whatever your dynamic page actually uses.
 // ============================================================================
+
+// ----------------------------------------------------------------------------
+// Real links: the iframe asks for the site's address so every link inside it
+// shows the real URL (never the iframe's filesusr.com address), and asks the
+// page to navigate when a link is clicked.
+$w.onReady(() => {
+    const ppFrame = $w('#html1');
+    ppFrame.onMessage(({ data: m }) => {
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'pp:needBase') ppFrame.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
+        if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+    });
+});

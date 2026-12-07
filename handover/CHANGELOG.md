@@ -3,12 +3,16 @@
 Everything below is already in this package. `00-START-HERE.md` is the setup guide and `PROJECT-OVERVIEW.md` the reference; this file is the "what changed" list, with what still has to be done on the site at the end.
 
 ## December 2026 additions
+*Final check, 7 December 2026: all code passes syntax, import and Wix export checks; 32 backend scenarios (sign-up to RSVP), 21 vendor/filter cases, and all 15 iframes on desktop and phone (no errors, no sideways scroll, height reporting) pass.*
+
 - **Free for everyone:** paid plans are on hold. The "Premium" label and lock are gone from the builder; every couple can save their invitation as an image and send WhatsApp invitations. Having an account is the only requirement.
 - **Vendor previous work:** vendors add up to 12 photos of past weddings in the dashboard's Account tab. They show under the vendor's card on every venue page. New field **VendorProfiles → `previousWork`** (Media gallery).
 - **Vendor box on venue pages:** the vendor's details now sit in their own distinct box, and every item except the name can be hidden on its own: photo, role, about, phone, email and previous work. New fields **VendorProfiles → `showPosition`, `showAbout`, `showWork`** (Boolean).
 - **Contacting a venue needs a couple account:** the Call, WhatsApp and Email buttons on venue pages (the venue's and the vendor's) open the same "create a couple account" pop-up for anyone who isn't a signed-in couple. Signed-in couples go straight through; WhatsApp opens with a ready-written message naming the venue.
 - **Home page: "Everything for your wedding, in one place":** three topics above "Just added": Find your venue, Book wedding talent, and Your wedding page & WhatsApp invitations (couples go to their dashboard, everyone else to sign-up with Couple chosen). In `home-latest.html`; HOME page code handles the new `hl:wedding` message.
 - **WhatsApp preview:** the guest list's invitation panel shows exactly how the invitation arrives on a guest's phone (image, "Dear [name]," the couple's message, the link line, Accept / Decline), updating as the couple types. Arabic invitations preview right to left.
+- **Venue directory filters fixed:** filtering now runs in the VENUES page code on the loaded venues, reading numbers stored as text ("55 JOD", "1,200") and ignoring capitals and stray spaces; venues that leave an optional value empty are no longer hidden. Choosing a filter updates the results straight away, and the button can't get stuck if a search doesn't answer.
+- **Real site links in every iframe:** links inside the iframes no longer point at the iframe's own file address. Each iframe asks its page for the site's real address and rewrites its links to it (so hovering, copying or opening in a new tab gives `https://www.3orsna.com/...`), and a normal click moves the whole page there. All 15 pages answer `pp:needBase` and `pp:go` (the page code adds a small block at the end and imports `wix-location-frontend` as `ppLocation`). The vendor dashboard's Add buttons now open the real Add Listing page with the right type chosen. EDIT VENUE still uses the client's own iframe, so it isn't covered.
 - **3orsna WhatsApp number** set in `config.js` (`WA.businessNumber`, +962 77 576 2979) and shown to couples in the guest list's send panel.
 
 ## November 2026 additions

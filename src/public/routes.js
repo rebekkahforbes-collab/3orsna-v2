@@ -11,6 +11,6 @@ export const ROUTES = {
   talentDashboard:  '/talent-dashboard',    // shows a talent their listings and enquiries
   talentOnboarding: '/talent-dashboard',    // listings are created inside the talent dashboard now
   talentEdit:       '/talent-edit',
-  talentDirectory:  '/talent',
+  talentDirectory:  '/wedding-talent',
   signup:           '/signup'
 };

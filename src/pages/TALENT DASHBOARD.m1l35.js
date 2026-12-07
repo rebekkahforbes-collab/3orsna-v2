@@ -19,6 +19,8 @@ import { getDashboard, listEnquiries, setEnquiryStatus, saveProfile } from 'back
 import { getSubmitContext, submitListing } from 'backend/talentSubmit';
 import { uploadTalentImage } from 'backend/talentMedia';
 
+import ppLocation from 'wix-location-frontend';
+
 const IFRAME = '#html1';
 
 // While true, an unexpected failure shows its technical reason. Set false at launch.
@@ -153,3 +155,16 @@ function route(res) {
                 DEBUG && res && (res.detail || res.error) ? 'Error: ' + (res.detail || res.error) : 'Refresh the page to try again.');
     }
 }
+
+// ----------------------------------------------------------------------------
+// Real links: the iframe asks for the site's address so every link inside it
+// shows the real URL (never the iframe's filesusr.com address), and asks the
+// page to navigate when a link is clicked.
+$w.onReady(() => {
+    const ppFrame = $w('#html1');
+    ppFrame.onMessage(({ data: m }) => {
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'pp:needBase') ppFrame.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
+        if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+    });
+});

@@ -7,6 +7,8 @@ import { authentication } from 'wix-members-frontend';
 import { session } from 'wix-storage-frontend';
 import { registerWithRole, chooseMyRole, getMyRole } from 'backend/accounts.web';
 
+import ppLocation from 'wix-location-frontend';
+
 /* Arriving from a venue or talent page's "Create a couple account" pop-up:
    Couple is already chosen, and afterwards they go back to that listing. */
 const preset = () => session.getItem('signupRole') || '';
@@ -62,4 +64,17 @@ $w.onReady(() => {
         break;
     }
   });
+});
+
+// ----------------------------------------------------------------------------
+// Real links: the iframe asks for the site's address so every link inside it
+// shows the real URL (never the iframe's filesusr.com address), and asks the
+// page to navigate when a link is clicked.
+$w.onReady(() => {
+    const ppFrame = $w('#signupFrame');
+    ppFrame.onMessage(({ data: m }) => {
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'pp:needBase') ppFrame.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
+        if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+    });
 });

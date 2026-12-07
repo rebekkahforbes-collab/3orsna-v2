@@ -25,6 +25,8 @@ import { uploadPhoto } from 'backend/vendorCreate.web';
 import { vdLoad, vdSetVisibility, vdClaim, vdSaveProfile, vdEnquiries, vdSetEnquiryStatus }
     from 'backend/vendorDashboard';
 
+import ppLocation from 'wix-location-frontend';
+
 const IFRAME = '#html1';
 
 // The only place page URLs are written. The iframe receives these and builds
@@ -36,10 +38,11 @@ const IFRAME = '#html1';
 // not real URLs — the navigate handler below catches them, remembers which
 // tab to open, and goes to the plain page URL from public/routes.js.
 const ROUTES = {
-    add:           '/add-listing/venue',
-    addPackage:    '/add-listing/package',
-    addPromotion:  '/add-listing/promotion',
-    addCatering:   '/add-listing/catering',
+    // The real Add Listing page; which tab opens is sent separately (vd:addKind).
+    add:           URLS.vendorAddListing,
+    addPackage:    URLS.vendorAddListing,
+    addPromotion:  URLS.vendorAddListing,
+    addCatering:   URLS.vendorAddListing,
     contact:       '/contact'
 };
 
@@ -63,6 +66,11 @@ $w.onReady(async function () {
         // Links inside the iframe cannot navigate on their own — the component is
         // sandboxed on another origin, so a same-site href renders "Forbidden"
         // inside the box. The iframe hands the URL out here instead.
+        // An Add button: remember which tab to open; the click then goes to /add-listing.
+        if (msg.type === 'vd:addKind' && /^(venue|catering|package|promotion)$/.test(msg.kind || '')) {
+            session.setItem('addListingType', msg.kind);
+            return;
+        }
         if (msg.type === 'iframe:navigate') {
             const add = /\/add-listing\/(venue|catering|package|promotion)/.exec(String(msg.url || ''));
             if (add) {
@@ -297,3 +305,16 @@ function friendly(err, fallback) {
 //     RequestDirectory has no vendor-facing view, same gap the talent dashboard
 //     just closed for TalentEnquiries. It would be a fourth tab.
 // ============================================================================
+
+// ----------------------------------------------------------------------------
+// Real links: the iframe asks for the site's address so every link inside it
+// shows the real URL (never the iframe's filesusr.com address), and asks the
+// page to navigate when a link is clicked.
+$w.onReady(() => {
+    const ppFrame = $w('#html1');
+    ppFrame.onMessage(({ data: m }) => {
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'pp:needBase') ppFrame.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
+        if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+    });
+});

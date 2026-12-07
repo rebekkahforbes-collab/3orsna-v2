@@ -6,6 +6,8 @@ import { ROUTES as URLS } from 'public/routes';
 import { getMyWedding, saveWedding } from 'backend/weddings.web';
 import { uploadImage } from 'backend/media.web';
 
+import ppLocation from 'wix-location-frontend';
+
 $w.onReady(() => {
   const frame = $w('#builderFrame');
   const allowed = requireRole('couple');
@@ -41,4 +43,17 @@ $w.onReady(() => {
         break;
     }
   });
+});
+
+// ----------------------------------------------------------------------------
+// Real links: the iframe asks for the site's address so every link inside it
+// shows the real URL (never the iframe's filesusr.com address), and asks the
+// page to navigate when a link is clicked.
+$w.onReady(() => {
+    const ppFrame = $w('#builderFrame');
+    ppFrame.onMessage(({ data: m }) => {
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'pp:needBase') ppFrame.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
+        if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+    });
 });
