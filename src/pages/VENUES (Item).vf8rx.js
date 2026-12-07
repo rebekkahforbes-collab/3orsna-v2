@@ -31,7 +31,6 @@ import ppLocation from 'wix-location-frontend';
 const IFRAME = '#html1';
 
 const ROUTE_VENUES  = '/venues';
-const ROUTE_CLAIM   = '/claim-venue';
 
 const ICON = {
     venueType:      'wix:image://v1/974d64_ecddbc0cce25498c9f5e9e9e20e469bd~mv2.png/wedding.png',
@@ -100,7 +99,7 @@ $w.onReady(function () {
         if (msg.type === 'detail:signup') { goSignUp(); return; }
         if (msg.type === 'detail:login')  { authentication.promptLogin({ mode: 'login' }).catch(() => {}); return; }
         if (msg.type === 'detail:back')    { wixLocation.to(ROUTE_VENUES); return; }
-        if (msg.type === 'detail:claim')   { wixLocation.to(ROUTE_CLAIM); return; }
+        if (msg.type === 'detail:claim')   { claimVenue(); return; }
         if (msg.type === 'detail:inquiry') { await handleInquiry(msg.payload); }
     });
 
@@ -131,6 +130,15 @@ async function sendViewer() {
     const me = await getMyRole().catch(() => null);
     send({ type: 'detail:viewer', viewer: me ? { loggedIn: !!me.loggedIn, role: me.role || '', admin: !!me.admin } : null });
 }
+// "Claim this profile": signed-in visitors go to the vendor dashboard (its Claims
+// tab lists what they can claim); everyone else signs up with Vendor chosen and
+// lands on the vendor dashboard afterwards.
+function claimVenue() {
+    if (authentication.loggedIn()) { wixLocation.to(ROUTES.vendorDashboard); return; }
+    session.setItem('signupRole', 'vendor');
+    wixLocation.to(ROUTES.signup);
+}
+
 function goSignUp() {
     session.setItem('signupRole', 'couple');
     session.setItem('returnTo', wixLocation.url);
@@ -185,6 +193,8 @@ const website = (v) => {
     if (!/^https?:\/\//i.test(raw)) raw = 'https://' + raw.replace(/^\/+/, '');
     return raw;
 };
+// A phone saved in a Number field arrives as a number; the page needs text.
+const textOrNull = (v) => (v === null || v === undefined || v === '') ? null : String(v).trim() || null;
 const list = (v) => Array.isArray(v) ? v.filter(Boolean) : (v ? [v] : []);
 const fmt = (d) => d ? new Date(d).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) : null;
 
@@ -402,8 +412,8 @@ async function build(venue) {
             position: vendor.position || null,
             about: vendor.about || null,
             image: vendor.image ? media(vendor.image, 200, 200) : null,
-            phone: vendor.phone || null,
-            email: vendor.email || null,
+            phone: textOrNull(vendor.phone),
+            email: textOrNull(vendor.email),
             previousWork: (vendor.previousWork || []).map((ref) => ({ thumb: media(ref, 600, 600), full: media(ref, 1600, 1200) })).filter((x) => x.thumb)
         };
     }
@@ -424,8 +434,8 @@ async function build(venue) {
             highlights: buildHighlights(venue),
             priceHeadline,
             priceCaption,
-            phone: yes(venue.showPhone) ? (venue.phoneContact || (vendor && vendor.phone) || null) : null,
-            email: yes(venue.showEmail) ? (venue.emailContact || (vendor && vendor.email) || null) : null,
+            phone: yes(venue.showPhone) ? textOrNull(venue.phoneContact || (vendor && vendor.phone)) : null,
+            email: yes(venue.showEmail) ? textOrNull(venue.emailContact || (vendor && vendor.email)) : null,
             website: website(venue.websiteUrl),
             videoUrl: venue.videoUrl || null,
             claimable: !venue.reference,
@@ -443,7 +453,10 @@ function buildHighlights(venue) {
     if (gMax != null) out.push(`Seats up to ${gMax} guests`);
     if (venue.preparationSuite && venue.preparationSuite !== 'None') out.push('Private preparation suite');
     if (venue.cateringPolicy) out.push(venue.cateringPolicy);
-    if (venue.parking && venue.parking !== 'None') out.push(`${venue.parking} parking`);
+    if (venue.parking && venue.parking !== 'None') {
+        const pk = String(venue.parking).trim();
+        out.push(/parking/i.test(pk) ? pk : `${pk} parking`);
+    }
     return out.slice(0, 4);
 }
 

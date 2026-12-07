@@ -77,6 +77,6 @@ Everything below is already in this package. `00-START-HERE.md` is the setup gui
 3. **Page permissions:** dashboard pages and the Admin Dashboard set to **Everyone**.
 4. **Sections:** each iframe in its own full-width section with the site's dark background; before launch 100vh with the element stretched, after launch Auto + the listener.
 5. **BECOME A WEDDING TALENT:** delete the page once nothing links to it, and add the redirect to `/talent-dashboard`.
-6. **`/claim-venue`:** make sure the page the venue page's "Claim this profile" button opens exists (or ask to point it at sign-up).
+6. **Claim this profile** (venue pages with no vendor): signed-in visitors go to the vendor dashboard, everyone else to sign-up with Vendor chosen. No `/claim-venue` page is needed.
 7. **Still the client's own iframe:** EDIT VENUE — send its HTML to bring it onto the same standards (its page code still has the old height handler).
 8. **Before launch:** testing flags to `false` (list in `PROJECT-OVERVIEW.md` §11), delete sample rows, switch to www.3orsna.com, add the height listener in Custom Code.

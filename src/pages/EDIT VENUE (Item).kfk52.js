@@ -18,13 +18,12 @@
 
 import wixLocation from 'wix-location';
 import { requireRole } from 'public/role-guard';
+import { ROUTES as URLS } from 'public/routes';
 import { loadVenueForEdit, saveVenue } from 'backend/vendorVenueEdit';
 import { uploadListingImage } from 'backend/listingMedia';
 
 const IFRAME = '#html1';
 
-const ROUTE_LOGIN        = '/login';
-const ROUTE_VENDOR_SETUP = '/vendor-setup';
 const ROUTE_DASHBOARD    = '/vendor-dashboard';
 
 // The iframe builds its Back button from this, so the path is written once.
@@ -216,7 +215,7 @@ function route(err) {
     const code = err && err.message;
 
     if (code === 'NOT_LOGGED_IN') {
-        wixLocation.to(ROUTE_LOGIN);
+        wixLocation.to(URLS.home);   // signed out: home, like every dashboard page
         return;
     }
     if (code === 'NO_VENDOR_PROFILE') {
@@ -224,7 +223,7 @@ function route(err) {
             'Finish your vendor profile',
             'Venues are edited through a vendor profile, and we could not find one for your account.',
             'Set up your profile',
-            ROUTE_VENDOR_SETUP
+            URLS.signup
         );
         return;
     }

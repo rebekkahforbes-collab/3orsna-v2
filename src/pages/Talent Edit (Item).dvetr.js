@@ -33,7 +33,6 @@ import ppLocation from 'wix-location-frontend';
 
 const IFRAME = '#html1';
 
-const ROUTE_LOGIN     = '/login';
 const ROUTE_SUBMIT    = URLS.talentOnboarding;
 const ROUTE_CONTACT   = '/contact';
 const ROUTE_DASHBOARD = URLS.talentDashboard;
@@ -184,7 +183,7 @@ async function handleSave(id, patch) {
 function route(err) {
     switch (err && err.message) {
         case 'NOT_LOGGED_IN':
-            wixLocation.to(ROUTE_LOGIN);
+            wixLocation.to(URLS.home);   // signed out: home, like every dashboard page
             return;
         case 'NO_PROFILE':
             block(
