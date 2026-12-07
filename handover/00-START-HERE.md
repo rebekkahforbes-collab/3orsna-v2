@@ -262,6 +262,11 @@ On the Admin Dashboard, taking down or restoring emails the owner only when **Em
    - Register the 3orsna number.
    - Create a system user with a permanent token that has `whatsapp_business_messaging` and `whatsapp_business_management`.
    - Webhook: callback URL `https://www.3orsna.com/_functions/whatsapp`, verify token = `WA_VERIFY_TOKEN`, subscribe to **messages**. Publish the site before you click Verify.
+**The 3orsna number is +962 77 576 2979** (`WA.businessNumber` in `config.js`). It's already in use in the WhatsApp Business app, linked to Instagram. The site sends through the WhatsApp Cloud API with its own credentials, so the number has to be on the Cloud API. Either:
+- **Move it to the Cloud API only:** delete the WhatsApp account in the Business app on the phone, then add the number in the Meta developer app. Nothing in the code changes. The number then can't be used in the phone app.
+- **Keep it in the app too ("coexistence"):** Meta only allows this through an approved WhatsApp provider (a Solution Partner, such as 360dialog). The site's WhatsApp code would need switching to that provider, and the provider charges a monthly fee.
+- **Use a second number** for the website, and keep this one for the app.
+
 3. **Templates**, each in English (`en`) and Arabic (`ar`), with buttons in this order:
    - **`wedding_invitation`** (sent with the couple's invitation image and their own message)
      - Header: **Image**

@@ -140,8 +140,8 @@ The main (primary) field is `title`; there are **no `_fld` fields** (`title`, `d
 ## 6. Business rules
 
 - **Enquiries are for couples.** Venue and talent enquiries need a logged-in Couple account (admins pass). Anyone else gets a pop-up over the form; *Create a couple account* opens sign-up with Couple chosen (`session: signupRole`) and returns to the listing (`session: returnTo`).
-- **Vendor contact card.** Each venue page shows the vendor's name always, plus photo, phone and email unless the vendor has hidden them (VendorProfiles `showImage/showPhone/showEmail`). Served by `getVenueVendor` in `venueInquiry.jsw`; no page reads VendorProfiles directly.
-- **Premium = `guestListEnabled`.** Premium couples get the guest list, WhatsApp invitations and the invitation-as-image. The invitation JPG (`Weddings.cardImageUrl`) is made in the builder (html-to-image, loaded on demand) and refreshed on every publish.
+- **Vendor contact card.** Each venue page shows the vendor's name always, plus photo, phone and email unless the vendor has hidden them (VendorProfiles `showImage/showPhone/showEmail`), and their previous work (`previousWork`, up to 12 photos). Served by `getVenueVendor` in `venueInquiry.jsw`; no page reads VendorProfiles directly.
+- **Everything is free (December 2026).** Paid plans are on hold: every couple gets the guest list, WhatsApp invitations and the invitation-as-image. The only line is having an account (enquiries, dashboards and the builder need one). `guestListEnabled` stays as an admin on/off switch, not a plan. The invitation JPG (`Weddings.cardImageUrl`) is made in the builder (html-to-image, loaded on demand) and refreshed on every publish.
 
 - **No pre-approval.** Every new or edited listing (venue, catering, package, promotion, talent) is saved approved and visible. Admins take things down with **Reject** on the Admin Dashboard; the owner then sees "Our team has taken this down" and can't switch it back on. **Approve** restores.
 - **Vendors are venues only; talent is everything else.** Venue option lists are wedding-only (`VENUE_CHOICES` in `vendorCreate.web.js`) — no conference halls, birthdays or corporate events.

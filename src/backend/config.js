@@ -28,6 +28,9 @@ export const COL = {
 };
 
 export const WA = {
+  /* 3orsna's WhatsApp number (Laith, Dec 2026). Shown to couples in the guest list.
+     Sending uses the Phone Number ID in the WA_PHONE_NUMBER_ID secret, not this. */
+  businessNumber: '+962 77 576 2979',
   graphVersion: 'v23.0',           // Meta Graph API version — bump here when Meta retires it
   defaultCountry: '962',           // numbers typed as 07… are treated as Jordanian
   batchMax: 20,                    // guests per backend call; keeps each call well under Wix's 14 s limit

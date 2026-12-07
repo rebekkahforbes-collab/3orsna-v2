@@ -370,7 +370,7 @@ export async function listGuests(uid) {
     wixData.query(COL.rsvps).eq('weddingRef', w._id).descending('submittedAt').limit(1000).find(SA)
   ]);
   return {
-    ok: true, items: res.items.map(guestOut), others: rs.items.filter(r => !r.guestRef).map(otherOut), waReady: await isConfigured(),
+    ok: true, items: res.items.map(guestOut), others: rs.items.filter(r => !r.guestRef).map(otherOut), waReady: await isConfigured(), waNumber: WA.businessNumber || '',
     wedding: {
       status: w.status || 'draft', slug: w.slug, invLang: w.invLang || 'en',
       names: coupleNames(w, w.invLang === 'ar' ? 'ar' : 'en'), rsvpDeadline: toIso(w.rsvpDeadline),

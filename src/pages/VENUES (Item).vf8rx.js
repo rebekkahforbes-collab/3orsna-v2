@@ -401,7 +401,8 @@ async function build(venue) {
             about: vendor.about || null,
             image: vendor.image ? media(vendor.image, 200, 200) : null,
             phone: vendor.phone || null,
-            email: vendor.email || null
+            email: vendor.email || null,
+            previousWork: (vendor.previousWork || []).map((ref) => ({ thumb: media(ref, 600, 600), full: media(ref, 1600, 1200) })).filter((x) => x.thumb)
         };
     }
 

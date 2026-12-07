@@ -102,7 +102,7 @@ $w.onReady(async function () {
         if (msg.type === 'vd:uploadPhoto') {
             const r = await uploadPhoto(msg.dataUrl, msg.name)
                 .catch((e) => ({ ok: false, error: String((e && e.message) || e) }));
-            send({ type: 'vd:photoUploaded', ok: !!r.ok, url: r.url || '', error: r.ok ? '' : (r.detail || r.error) });
+            send({ type: 'vd:photoUploaded', slot: msg.slot || 'profile', uid: msg.uid || '', ok: !!r.ok, url: r.url || '', error: r.ok ? '' : (r.detail || r.error) });
         }
         if (msg.type === 'vd:enquiryStatus') {
             await enquiryStatus(msg.id, msg.status);

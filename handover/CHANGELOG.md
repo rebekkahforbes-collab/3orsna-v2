@@ -2,6 +2,11 @@
 
 Everything below is already in this package. `00-START-HERE.md` is the setup guide and `PROJECT-OVERVIEW.md` the reference; this file is the "what changed" list, with what still has to be done on the site at the end.
 
+## December 2026 additions
+- **Free for everyone:** paid plans are on hold. The "Premium" label and lock are gone from the builder; every couple can save their invitation as an image and send WhatsApp invitations. Having an account is the only requirement.
+- **Vendor previous work:** vendors add up to 12 photos of past weddings in the dashboard's Account tab. They show under the vendor's card on every venue page. New field **VendorProfiles → `previousWork`** (Media gallery).
+- **3orsna WhatsApp number** set in `config.js` (`WA.businessNumber`, +962 77 576 2979) and shown to couples in the guest list's send panel.
+
 ## November 2026 additions
 - **Talent opens on a category menu**: WEDDING TALENT starts with a grid of service boxes (icon + number listed, plus "All talent"); a box opens the directory on that category, "← All categories" goes back. Links with a category or other filter go straight to the directory.
 - **Enquiries are for couples only**: on venue and talent pages anyone else gets a pop-up over the form — logged out: *Create a couple account* (opens sign-up with Couple chosen and comes back to the same listing) or *log in*; no account type: *Choose Couple*; vendor/talent accounts: told enquiries are for couples. The backend enforces it too (admins pass). The venue page's enquiry call no longer throws (`sendInquiry`).
@@ -57,6 +62,7 @@ Everything below is already in this package. `00-START-HERE.md` is the setup gui
 - `talent-submit.html` (BECOME A WEDDING TALENT) and `adminReview.jsw` — see `7-retired/README.md`.
 
 ## Still to do on the site
+0. **December additions:** add **VendorProfiles → `previousWork`** (Media gallery). Connect the WhatsApp number in Meta (see `00-START-HERE.md` §8).
 0. **November additions:** add **VendorProfiles → `showImage`, `showPhone`, `showEmail`** (Boolean) and **Weddings → `cardImageUrl`, `inviteMessage`** (Text); re-submit the **`wedding_invitation`** template in WhatsApp Manager with an Image header and the new body (en + ar); VendorProfiles read permission can now be Admin.
 1. **CMS:** add **Weddings → `ownArtworkUrl`** (Text).
 2. **Triggered email:** create **`VENUE_CLAIM_INVITE`** (variables `venueName`, `signupUrl`); the take-down/restore emails use `name`, `listingTitle`, `reason`.

@@ -150,6 +150,15 @@ async function myProfile() {
     return { profile, email };
 }
 
+// Previous-work photos: a Media gallery field, but accept any shape it may come back in.
+const WORK_MAX = 12;
+const safeRef = (u) => typeof u === 'string' && /^(wix:image:\/\/v1\/|https:\/\/static\.wixstatic\.com\/media\/)/.test(u) ? u : null;
+function workList(v) {
+    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = v.split(/[\s,]+/); } }
+    if (!Array.isArray(v)) return [];
+    return v.map((g) => safeRef(typeof g === 'string' ? g : (g && (g.src || g.url)) || '')).filter(Boolean).slice(0, WORK_MAX);
+}
+
 function media(raw, w = 320, h = 240) {
     // Image fields can come back as an object depending on the field type.
     if (raw && typeof raw === 'object') raw = raw.src || raw.url || '';
@@ -296,7 +305,8 @@ export async function getVendorDashboard() {
             // What the contact card on venue pages shows. The name always shows.
             showImage: profile.showImage !== false,
             showPhone: profile.showPhone !== false,
-            showEmail: profile.showEmail !== false
+            showEmail: profile.showEmail !== false,
+            previousWork: workList(profile.previousWork).map((ref) => ({ ref, thumb: media(ref, 300, 300) }))
         },
         venues,
         claims: claimRes.items.map((v) => ({
@@ -432,6 +442,8 @@ export async function saveVendorProfile(patch) {
     // Profile photo: undefined = keep, null = remove, a Wix Media address = replace.
     if (patch.image === null) next.image = null;
     else if (typeof patch.image === 'string' && /^(wix:image:\/\/|https:\/\/static\.wixstatic\.com\/)/.test(patch.image)) next.image = patch.image;
+    // Previous work: the full list each save (only Wix Media addresses kept).
+    if (Array.isArray(patch.previousWork)) next.previousWork = workList(patch.previousWork).map((src) => ({ type: 'image', src }));
 
     await wixData.update('VendorProfiles', next, { suppressAuth: true });
 

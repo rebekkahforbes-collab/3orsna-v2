@@ -155,6 +155,13 @@ export async function sendInquiry(venueId, form) {
    and email only where the vendor has switched them on (VendorProfiles
    showImage / showPhone / showEmail; missing = shown). Read here, server-side,
    so a hidden phone or email never reaches the browser. */
+function workList(v) {
+    if (typeof v === 'string') { try { v = JSON.parse(v); } catch (e) { v = v.split(/[\s,]+/); } }
+    if (!Array.isArray(v)) return [];
+    return v.map((g) => (typeof g === 'string' ? g : (g && (g.src || g.url)) || ''))
+        .filter((u) => /^(wix:image:\/\/v1\/|https:\/\/static\.wixstatic\.com\/media\/)/.test(u)).slice(0, 12);
+}
+
 export async function getVenueVendor(venueId) {
     try {
         const venue = await wixData.get('Venues', String(venueId || ''), { suppressAuth: true });
@@ -167,7 +174,8 @@ export async function getVenueVendor(venueId) {
             about: v.description || '',
             image: v.showImage === false ? null : (v.image || null),
             phone: v.showPhone === false ? null : (v.phoneNumber || null),
-            email: v.showEmail === false ? null : (v.email || null)
+            email: v.showEmail === false ? null : (v.email || null),
+            previousWork: workList(v.previousWork)
         } };
     } catch (err) {
         console.error('[venueInquiry] getVenueVendor failed:', err);
