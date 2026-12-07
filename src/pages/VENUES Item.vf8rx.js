@@ -235,15 +235,18 @@ async function build(venue) {
         console.warn('[detail] fields absent on this venue:', absent.join(', '));
     }
 
-    const [vendor, cateringRes, packagesRes, promotionsRes] = await Promise.all([
+    const [vendorRes, cateringRes, packagesRes, promotionsRes] = await Promise.all([
         // Through the backend, so only what the vendor chose to show leaves the server.
-        venue.reference
-            ? getVenueVendor(venue._id).then((r) => (r && r.vendor) || null).catch((e) => { console.warn('[detail] vendor load failed:', e); return null; })
-            : Promise.resolve(null),
+        // Always asked: the backend reads the full venue row, so the vendor box
+        // doesn't depend on which fields the page's dataset happens to include.
+        getVenueVendor(venue._id).catch((e) => { console.warn('[detail] vendor load failed:', e); return null; }),
         wixData.queryReferenced('Venues', venue._id, 'Catering_venue').catch(() => ({ items: [] })),
         wixData.queryReferenced('Venues', venue._id, 'Packages_venue').catch(() => ({ items: [] })),
         wixData.queryReferenced('Venues', venue._id, 'Promotions_venue').catch(() => ({ items: [] }))
     ]);
+
+    const vendor = (vendorRes && vendorRes.vendor) || null;
+    const canClaim = !!(vendorRes && vendorRes.canClaim);
 
     // ---- price headline ----
     const perGuest = money(venue.pricePerGuestJod);
@@ -438,7 +441,7 @@ async function build(venue) {
             email: yes(venue.showEmail) ? textOrNull(venue.emailContact || (vendor && vendor.email)) : null,
             website: website(venue.websiteUrl),
             videoUrl: venue.videoUrl || null,
-            claimable: !venue.reference,
+            claimable: canClaim,   // only the vendor this venue was set aside for
             backUrl: ROUTE_VENUES,
             facts, amenities, pricing, gallery, catering, packages, promotions,
             vendor: vendorOut
