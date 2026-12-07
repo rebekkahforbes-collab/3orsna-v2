@@ -174,7 +174,7 @@ export async function getVenueVendor(venueId) {
             position: v.showPosition === false ? '' : (v.vendorPosition || ''),
             about: v.showAbout === false ? '' : (v.description || ''),
             image: v.showImage === false ? null : (v.image || null),
-            phone: v.showPhone === false ? null : (v.phoneNumber || null),
+            phone: v.showPhone === false || !v.phoneNumber ? null : String(v.phoneNumber),
             email: v.showEmail === false ? null : (v.email || null),
             previousWork: v.showWork === false ? [] : workList(v.previousWork)
         } };
@@ -183,4 +183,3 @@ export async function getVenueVendor(venueId) {
         return { ok: false, vendor: null };
     }
 }
-
