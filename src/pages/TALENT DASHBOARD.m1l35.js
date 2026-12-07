@@ -30,7 +30,6 @@ const ROUTES = {
     edit:    URLS.talentEdit,      // the member's edit page
     profile: '/talent'             // public profile pages: /talent/{slug}
 };
-const ROUTE_LOGIN   = '/login';
 const ROUTE_CONTACT = '/contact';
 
 let iframeReady = false;
@@ -143,7 +142,7 @@ async function submit(account, listing, media) {
 function route(res) {
     switch (res && res.error) {
         case 'NOT_LOGGED_IN':
-            wixLocation.to(ROUTE_LOGIN);
+            wixLocation.to(URLS.home);   // signed out: home, like every dashboard page
             return;
         case 'ACCOUNT_SUSPENDED':
             block('Your account is on hold',

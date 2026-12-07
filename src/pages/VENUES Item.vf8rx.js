@@ -31,7 +31,6 @@ import ppLocation from 'wix-location-frontend';
 const IFRAME = '#html1';
 
 const ROUTE_VENUES  = '/venues';
-const ROUTE_CLAIM   = '/claim-venue';
 
 const ICON = {
     venueType:      'wix:image://v1/974d64_ecddbc0cce25498c9f5e9e9e20e469bd~mv2.png/wedding.png',
@@ -100,7 +99,7 @@ $w.onReady(function () {
         if (msg.type === 'detail:signup') { goSignUp(); return; }
         if (msg.type === 'detail:login')  { authentication.promptLogin({ mode: 'login' }).catch(() => {}); return; }
         if (msg.type === 'detail:back')    { wixLocation.to(ROUTE_VENUES); return; }
-        if (msg.type === 'detail:claim')   { wixLocation.to(ROUTE_CLAIM); return; }
+        if (msg.type === 'detail:claim')   { claimVenue(); return; }
         if (msg.type === 'detail:inquiry') { await handleInquiry(msg.payload); }
     });
 
@@ -131,6 +130,15 @@ async function sendViewer() {
     const me = await getMyRole().catch(() => null);
     send({ type: 'detail:viewer', viewer: me ? { loggedIn: !!me.loggedIn, role: me.role || '', admin: !!me.admin } : null });
 }
+// "Claim this profile": signed-in visitors go to the vendor dashboard (its Claims
+// tab lists what they can claim); everyone else signs up with Vendor chosen and
+// lands on the vendor dashboard afterwards.
+function claimVenue() {
+    if (authentication.loggedIn()) { wixLocation.to(ROUTES.vendorDashboard); return; }
+    session.setItem('signupRole', 'vendor');
+    wixLocation.to(ROUTES.signup);
+}
+
 function goSignUp() {
     session.setItem('signupRole', 'couple');
     session.setItem('returnTo', wixLocation.url);

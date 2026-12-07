@@ -46,8 +46,6 @@ const ROUTES = {
     contact:       '/contact'
 };
 
-const ROUTE_LOGIN        = '/login';
-const ROUTE_VENDOR_SETUP = '/vendor-setup';
 
 // Set false once things are working.
 const DEBUG = true;
@@ -238,14 +236,14 @@ async function profile(patch) {
 function route(err) {
     switch (err && err.message) {
         case 'NOT_LOGGED_IN':
-            wixLocation.to(ROUTE_LOGIN);
+            wixLocation.to(URLS.home);   // signed out: home, like every dashboard page
             return;
         case 'NO_PROFILE':
             block(
                 'Finish your vendor profile',
                 'Your venues live under a vendor profile, and we could not find one for your account.',
                 'Set up your profile',
-                ROUTE_VENDOR_SETUP
+                URLS.signup
             );
             return;
         default:
