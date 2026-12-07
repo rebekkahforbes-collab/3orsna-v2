@@ -1,10 +1,54 @@
-// API Reference: https://www.wix.com/velo/reference/api-overview/introduction
-// “Hello, World!” Example: https://learn-code.wix.com/en/article/hello-world
+/* ============================================================
+   masterPage.js — site-wide page code (runs on every page)
+   Header HTML element ID: #headerFrame  ←  header.html
+   Footer HTML element ID: #footerFrame  ←  footer.html
+   - Both iframes ask for the site's real address (pp:needBase) and a click on
+     one of their links moves the page there (pp:go).
+   - The header shows Log In, or My dashboard + Log out, and marks the page
+     you are on.
+   ============================================================ */
+import ppLocation from 'wix-location-frontend';
+import { authentication } from 'wix-members-frontend';
+import { getMyRole } from 'backend/accounts.web';
 
-$w.onReady(function () {
-    // Write your JavaScript here
+function frame(id) {
+    try { const f = $w(id); return f && typeof f.onMessage === 'function' ? f : null; } catch (e) { return null; }
+}
 
-    // To select an element by ID use: $w('#elementID')
+function realLinks(f) {
+    f.onMessage(({ data: m }) => {
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'pp:needBase') f.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
+        if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+    });
+}
 
-    // Click 'Preview' to run your code
+$w.onReady(() => {
+    const header = frame('#headerFrame');
+    const footer = frame('#footerFrame');
+    if (footer) realLinks(footer);
+    if (!header) return;
+    realLinks(header);
+
+    const path = () => '/' + (ppLocation.path || []).join('/');
+    async function sendState() {
+        const me = await getMyRole().catch(() => null);
+        header.postMessage({
+            type: 'hd:state',
+            loggedIn: !!(me && me.loggedIn),
+            dashboard: (me && me.dashboard) || (me && me.loggedIn ? (me.signupPage || '/signup') : ''),
+            path: path()
+        });
+    }
+
+    header.onMessage(async ({ data: m }) => {
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'hd:ready') await sendState();
+        if (m.type === 'hd:login') authentication.promptLogin({ mode: 'login' }).catch(() => {});
+        if (m.type === 'hd:logout') { authentication.logout(); }
+    });
+
+    authentication.onLogin(() => { sendState(); });
+    authentication.onLogout(() => { sendState(); ppLocation.to('/'); });
+    ppLocation.onChange(() => { sendState(); });
 });
