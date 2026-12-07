@@ -547,5 +547,7 @@ $w.onReady(() => {
         if (!m || typeof m !== 'object') return;
         if (m.type === 'pp:needBase') ppFrame.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
         if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+        // WhatsApp opened by the page: a tab opened from inside the iframe inherits its sandbox and WhatsApp refuses it.
+        if (m.type === 'pp:open' && typeof m.url === 'string' && /^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(m.url)) ppLocation.to(m.url);
     });
 });

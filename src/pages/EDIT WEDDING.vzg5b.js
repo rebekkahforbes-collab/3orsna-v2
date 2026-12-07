@@ -4,7 +4,7 @@ import wixLocationFrontend from 'wix-location-frontend';
 import { requireRole } from 'public/role-guard';
 import { ROUTES as URLS } from 'public/routes';
 import { getMyWedding, saveWedding } from 'backend/weddings.web';
-import { uploadImage } from 'backend/media.web';
+import { uploadImage, cardDownloadUrl } from 'backend/media.web';
 
 import ppLocation from 'wix-location-frontend';
 
@@ -33,6 +33,12 @@ $w.onReady(() => {
         const res = await uploadImage(msg.dataUrl, msg.name).catch((e) => ({ ok: false, reason: reason(e) }));
         frame.postMessage(res.ok ? { type: '3orsna:uploaded', slot: msg.slot, uid: msg.uid, url: res.url }
                                  : { type: '3orsna:uploadFailed', slot: msg.slot, uid: msg.uid, reason: res.reason });
+        break;
+      }
+      case '3orsna:download': {                         // the invitation JPG — downloads are blocked inside the iframe
+        const r = await cardDownloadUrl(msg.url, msg.name).catch(() => null);
+        const go = (r && r.url) || (typeof msg.url === 'string' && /^https:\/\/static\.wixstatic\.com\//.test(msg.url) ? msg.url : '');
+        if (go) wixLocationFrontend.to(go);
         break;
       }
       case '3orsna:scrollTop':                          // publish banner → bring the top of the builder into view
