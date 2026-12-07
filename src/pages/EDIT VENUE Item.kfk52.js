@@ -22,6 +22,8 @@ import { ROUTES as URLS } from 'public/routes';
 import { loadVenueForEdit, saveVenue } from 'backend/vendorVenueEdit';
 import { uploadListingImage } from 'backend/listingMedia';
 
+import ppLocation from 'wix-location-frontend';
+
 const IFRAME = '#html1';
 
 const ROUTE_DASHBOARD    = '/vendor-dashboard';
@@ -325,3 +327,14 @@ function friendly(err, fallback) {
 //     unsaved changes and leaves on the second, rather than relying on a modal
 //     the sandbox may suppress.
 // ============================================================================
+/* The iframe is loaded from the site and rewrites its links to real site
+   addresses: it asks for the site address (pp:needBase), and a click on one of
+   its links moves the page there (pp:go). */
+$w.onReady(() => {
+    const ppFrame = $w('#html1');
+    ppFrame.onMessage(({ data: m }) => {
+        if (!m || typeof m !== 'object') return;
+        if (m.type === 'pp:needBase') ppFrame.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
+        if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+    });
+});
