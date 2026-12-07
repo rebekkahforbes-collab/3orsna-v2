@@ -1,8 +1,12 @@
 # 3orsna iframes
 
-The HTML for every HTML element (iframe) on the site. Wix ignores this folder (it only reads src/backend, src/pages, src/public and src/styles), so nothing here runs on its own: each file is pasted into its page's HTML element (Edit Code → select all → paste → Update).
+**Loaders — paste each one ONCE into its page's HTML element** (Edit Code → select all → paste → Update). Wix ignores this folder itself.
 
-These copies are always the current version.
+A loader asks the page for the site's address and loads the real iframe from the site: `/_functions/iframe/<name>` (served by `get_iframe` in `src/backend/http-functions.js` from `src/backend/iframes/<name>.js`).
+
+**To update an iframe:** upload the new `src/backend/iframes/<name>.js` to GitHub, then Publish. The loaders never change.
+
+The iframes only appear on the published site (the editor preview may show an empty box).
 
 | File | Page | Element ID |
 |---|---|---|
