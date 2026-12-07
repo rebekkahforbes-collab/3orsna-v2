@@ -262,6 +262,8 @@ On the Admin Dashboard, taking down or restoring emails the owner only when **Em
    - Register the 3orsna number.
    - Create a system user with a permanent token that has `whatsapp_business_messaging` and `whatsapp_business_management`.
    - Webhook: callback URL `https://www.3orsna.com/_functions/whatsapp`, verify token = `WA_VERIFY_TOKEN`, subscribe to **messages**. Publish the site before you click Verify.
+**Display name:** Meta approves the name "3orsna" only if it matches the live website exactly (same spelling and capitals) and that website is verified in the Meta business portfolio. Publish 3orsna.com first, then submit the name.
+
 **The 3orsna number is +962 77 576 2979** (`WA.businessNumber` in `config.js`). It's already in use in the WhatsApp Business app, linked to Instagram. The site sends through the WhatsApp Cloud API with its own credentials, so the number has to be on the Cloud API. Either:
 - **Move it to the Cloud API only:** delete the WhatsApp account in the Business app on the phone, then add the number in the Meta developer app. Nothing in the code changes. The number then can't be used in the phone app.
 - **Keep it in the app too ("coexistence"):** Meta only allows this through an approved WhatsApp provider (a Solution Partner, such as 360dialog). The site's WhatsApp code would need switching to that provider, and the provider charges a monthly fee.
@@ -287,7 +289,7 @@ On the Admin Dashboard, taking down or restoring emails the owner only when **Em
        لعرض الدعوة وتأكيد الحضور: https://www.3orsna.com/invite/{{3}} 💍
        ```
      - {{1}} = guest's name, {{2}} = the couple's message, {{3}} = their personal link (slug and token). WhatsApp doesn't allow a template to end on a variable, hence the ring after the link.
-     - Buttons: Quick reply **Accept**; Quick reply **Decline** (no website button — the link is in the message).
+     - Buttons: Quick reply **Accept**; Quick reply **Decline** (Arabic version: **قبول** and **اعتذار**). No website button — the link is in the message. The guest list's preview shows these exact words, so keep them the same in WhatsApp Manager.
    - **`wedding_reminder`**
      - Body: Hello {{1}}, a gentle reminder from {{2}}: please let them know by {{3}} whether you can join their wedding.
      - Buttons: Quick reply **Accept**; Quick reply **Decline**; Visit website (dynamic) `https://www.3orsna.com/invite/{{1}}`

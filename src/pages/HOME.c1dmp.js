@@ -1,4 +1,5 @@
-/* PAGE: HOME — "New venues" and "New wedding talent" section
+/* PAGE: HOME — "What you can do" (venues, talent, wedding page & WhatsApp)
+   and "New venues" / "New wedding talent" sections
    HTML iframe ID: #latestFrame  ←  iframes/home-latest.html
 
    Shows the 3 newest live venues and the 3 newest live talent listings, using
@@ -11,6 +12,9 @@
    interfere with what's there. */
 import wixData from 'wix-data';
 import wixLocationFrontend from 'wix-location-frontend';
+import { session } from 'wix-storage-frontend';
+import { getMyRole } from 'backend/accounts.web';
+import { ROUTES } from 'public/routes';
 
 const LATEST_FRAME = '#latestFrame';
 const LATEST_COUNT = 3;
@@ -28,6 +32,16 @@ $w.onReady(() => {
         if (!msg || typeof msg !== 'object') return;
         if (msg.type === 'iframe:navigate') {
             if (typeof msg.url === 'string' && /^\/[^/]?/.test(msg.url)) wixLocationFrontend.to(msg.url);
+            return;
+        }
+        // "Create your wedding page": couples (and admins) to their dashboard,
+        // everyone else to sign-up with Couple already chosen.
+        if (msg.type === 'hl:wedding') {
+            const me = await getMyRole().catch(() => null);
+            if (me && (me.role === 'couple' || me.admin)) { wixLocationFrontend.to(ROUTES.coupleDashboard); return; }
+            session.setItem('signupRole', 'couple');
+            session.setItem('returnTo', '');
+            wixLocationFrontend.to(ROUTES.signup);
             return;
         }
         if (msg.type === 'hl:ready') {

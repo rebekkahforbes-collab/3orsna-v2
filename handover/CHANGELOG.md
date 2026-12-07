@@ -6,6 +6,9 @@ Everything below is already in this package. `00-START-HERE.md` is the setup gui
 - **Free for everyone:** paid plans are on hold. The "Premium" label and lock are gone from the builder; every couple can save their invitation as an image and send WhatsApp invitations. Having an account is the only requirement.
 - **Vendor previous work:** vendors add up to 12 photos of past weddings in the dashboard's Account tab. They show under the vendor's card on every venue page. New field **VendorProfiles → `previousWork`** (Media gallery).
 - **Vendor box on venue pages:** the vendor's details now sit in their own distinct box, and every item except the name can be hidden on its own: photo, role, about, phone, email and previous work. New fields **VendorProfiles → `showPosition`, `showAbout`, `showWork`** (Boolean).
+- **Contacting a venue needs a couple account:** the Call, WhatsApp and Email buttons on venue pages (the venue's and the vendor's) open the same "create a couple account" pop-up for anyone who isn't a signed-in couple. Signed-in couples go straight through; WhatsApp opens with a ready-written message naming the venue.
+- **Home page: "Everything for your wedding, in one place":** three topics above "Just added": Find your venue, Book wedding talent, and Your wedding page & WhatsApp invitations (couples go to their dashboard, everyone else to sign-up with Couple chosen). In `home-latest.html`; HOME page code handles the new `hl:wedding` message.
+- **WhatsApp preview:** the guest list's invitation panel shows exactly how the invitation arrives on a guest's phone (image, "Dear [name]," the couple's message, the link line, Accept / Decline), updating as the couple types. Arabic invitations preview right to left.
 - **3orsna WhatsApp number** set in `config.js` (`WA.businessNumber`, +962 77 576 2979) and shown to couples in the guest list's send panel.
 
 ## November 2026 additions
