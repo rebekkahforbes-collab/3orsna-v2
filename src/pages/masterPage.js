@@ -36,6 +36,8 @@ $w.onReady(() => {
         header.postMessage({
             type: 'hd:state',
             loggedIn: !!(me && me.loggedIn),
+            role: (me && me.role) || '',
+            admin: !!(me && me.admin),
             dashboard: (me && me.dashboard) || (me && me.loggedIn ? (me.signupPage || '/signup') : ''),
             path: path()
         });

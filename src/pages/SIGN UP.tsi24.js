@@ -11,7 +11,11 @@ import ppLocation from 'wix-location-frontend';
 
 /* Arriving from a venue or talent page's "Create a couple account" pop-up:
    Couple is already chosen, and afterwards they go back to that listing. */
-const preset = () => session.getItem('signupRole') || '';
+// …or from a link that names the type, e.g. the header's "Your Wedding" → /signup?as=couple
+const preset = () => {
+  const q = String((wixLocationFrontend.query || {}).as || '').toLowerCase();
+  return session.getItem('signupRole') || (['couple', 'vendor', 'talent'].includes(q) ? q : '');
+};
 function goAfter(dashboard, role) {
   const back = session.getItem('returnTo');
   session.removeItem('returnTo'); session.removeItem('signupRole');
