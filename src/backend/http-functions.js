@@ -8,7 +8,7 @@ import { ok, forbidden, response } from 'wix-http-functions';
 import crypto from 'crypto';
 import { WA } from 'backend/config';
 import { secretValue } from 'backend/whatsapp';
-import { handleWebhook } from 'backend/data';
+import { handleWebhook, weddingIcs } from 'backend/data';
 import { html as adminDashboard } from 'backend/iframes/admin-dashboard';
 import { html as coupleDashboard } from 'backend/iframes/couple-dashboard';
 import { html as editVenue } from 'backend/iframes/edit-venue';
@@ -93,4 +93,21 @@ export function get_iframe(request) {
         return response({ status: 404, headers, body: { error: 'Unknown iframe: ' + name } });
     }
     return ok({ headers, body: { html: IFRAMES[name] } });
+}
+
+/* GET /_functions/ics/{slug} — "Add to calendar" on a wedding invitation.
+   The invitation box can't download files, so the page opens this address and
+   the browser adds the event (or saves wedding.ics). Published weddings only. */
+export async function get_ics(request) {
+    const slug = String((request.path && request.path[0]) || '').replace(/\.ics$/, '');
+    const ics = await weddingIcs(slug).catch(() => null);
+    if (!ics) return response({ status: 404, headers: { 'Content-Type': 'text/plain' }, body: 'Not found' });
+    return ok({
+        headers: {
+            'Content-Type': 'text/calendar; charset=utf-8',
+            'Content-Disposition': `attachment; filename="${slug || 'wedding'}.ics"`,
+            'Cache-Control': 'no-cache'
+        },
+        body: ics
+    });
 }

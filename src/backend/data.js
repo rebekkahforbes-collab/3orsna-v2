@@ -636,3 +636,33 @@ export async function handleWebhook(payload) {
     }
   }
 }
+
+/* "Add to calendar" on the invitation: the event as an .ics file, served by
+   get_ics in http-functions.js (a box on the page can't download files itself).
+   Times are written as local wall-clock time, so 7 pm stays 7 pm on the guest's phone. */
+export async function weddingIcs(slug) {
+  const s = String(slug || '').toLowerCase().replace(/[^a-z0-9-]/g, '').slice(0, 80);
+  if (!s) return null;
+  const res = await wixData.query(COL.weddings).eq('slug', s).limit(1).find(SA);
+  const w = res.items[0];
+  if (!w || w.status !== 'published') return null;
+  const cfg = toConfig(w);
+  if (!cfg.date) return null;
+  const m = /^(\d{1,2}):(\d{2})/.exec(cfg.time || '19:00') || [0, '19', '00'];
+  const pad = n => String(n).padStart(2, '0');
+  const d = cfg.date.replace(/-/g, '');
+  const startH = Number(m[1]), startM = Number(m[2]);
+  const endH = Math.min(23, startH + 5);
+  const esc = t => String(t || '').replace(/[\\,;]/g, x => '\\' + x).replace(/\r?\n/g, ' ');
+  const now = new Date();
+  const stamp = `${now.getUTCFullYear()}${pad(now.getUTCMonth() + 1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//3orsna//invitation//EN', 'CALSCALE:GREGORIAN', 'BEGIN:VEVENT',
+    `UID:${s}@3orsna`, `DTSTAMP:${stamp}`,
+    `DTSTART:${d}T${pad(startH)}${pad(startM)}00`, `DTEND:${d}T${pad(endH)}${pad(endH === 23 ? 59 : startM)}00`,
+    `SUMMARY:${esc(coupleNames(w, 'en') || 'Wedding')}`,
+    `LOCATION:${esc([w.venue, w.address, w.city].filter(Boolean).join(', '))}`,
+    `URL:${publicUrl(s)}`,
+    'END:VEVENT', 'END:VCALENDAR'
+  ].join('\r\n');
+}
