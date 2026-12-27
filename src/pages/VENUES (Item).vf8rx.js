@@ -235,15 +235,20 @@ async function build(venue) {
         console.warn('[detail] fields absent on this venue:', absent.join(', '));
     }
 
-    const [vendor, cateringRes, packagesRes, promotionsRes] = await Promise.all([
+    const [vendorRes, cateringRes, packagesRes, promotionsRes] = await Promise.all([
         // Through the backend, so only what the vendor chose to show leaves the server.
-        venue.reference
-            ? getVenueVendor(venue._id).then((r) => (r && r.vendor) || null).catch((e) => { console.warn('[detail] vendor load failed:', e); return null; })
-            : Promise.resolve(null),
+        // Always asked: the backend reads the full venue row, so the vendor box
+        // doesn't depend on which fields the page's dataset happens to include.
+        getVenueVendor(venue._id).catch((e) => { console.warn('[detail] vendor load failed:', e); return null; }),
         wixData.queryReferenced('Venues', venue._id, 'Catering_venue').catch(() => ({ items: [] })),
         wixData.queryReferenced('Venues', venue._id, 'Packages_venue').catch(() => ({ items: [] })),
         wixData.queryReferenced('Venues', venue._id, 'Promotions_venue').catch(() => ({ items: [] }))
     ]);
+
+    // The full row's contact details and switches (the dataset copy can lack them).
+    if (vendorRes && vendorRes.venue) venue = Object.assign({}, venue, vendorRes.venue);
+    const vendor = (vendorRes && vendorRes.vendor) || null;
+    const canClaim = !!(vendorRes && vendorRes.canClaim);
 
     // ---- price headline ----
     const perGuest = money(venue.pricePerGuestJod);
@@ -282,7 +287,7 @@ async function build(venue) {
     if (venue.cateringPolicy) push('Catering policy', venue.cateringPolicy, ICON.cateringPolicy);
     if (venue.parking) push('Parking', venue.parking, ICON.parking);
     if (venue.city) push('City', venue.city, ICON.locationType);
-    if (yes(venue.showAddress) && venue.address) push('Address', venue.address, ICON.locationType);
+    // The street address is in the venue's contact card.
     if (num(venue.distanceFrom7thCircleKm) != null) push('From 7th Circle', `${num(venue.distanceFrom7thCircleKm)} km`, ICON.locationType);
 
     // ---- amenities ----
@@ -434,11 +439,17 @@ async function build(venue) {
             highlights: buildHighlights(venue),
             priceHeadline,
             priceCaption,
-            phone: yes(venue.showPhone) ? textOrNull(venue.phoneContact || (vendor && vendor.phone)) : null,
-            email: yes(venue.showEmail) ? textOrNull(venue.emailContact || (vendor && vendor.email)) : null,
-            website: website(venue.websiteUrl),
+            // The venue's own contact card — only the venue's details (the vendor's
+            // come from their account, in the vendor box), each by its switch.
+            venueContact: {
+                mobile:   yes(venue.showPhone)    ? textOrNull(venue.phoneContact)  : null,
+                landline: yes(venue.showLandline) ? textOrNull(venue.venueLandline) : null,
+                email:    yes(venue.showEmail)    ? textOrNull(venue.emailContact)  : null,
+                address:  yes(venue.showAddress)  ? textOrNull(venue.address)       : null,
+                website:  website(venue.websiteUrl)
+            },
             videoUrl: venue.videoUrl || null,
-            claimable: !venue.reference,
+            claimable: canClaim,   // only the vendor this venue was set aside for
             backUrl: ROUTE_VENUES,
             facts, amenities, pricing, gallery, catering, packages, promotions,
             vendor: vendorOut
@@ -547,5 +558,7 @@ $w.onReady(() => {
         if (!m || typeof m !== 'object') return;
         if (m.type === 'pp:needBase') ppFrame.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
         if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+        // WhatsApp opened by the page: a tab opened from inside the iframe inherits its sandbox and WhatsApp refuses it.
+        if (m.type === 'pp:open' && typeof m.url === 'string' && /^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(m.url)) ppLocation.to(m.url);
     });
 });
