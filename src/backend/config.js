@@ -28,6 +28,11 @@ export const COL = {
 };
 
 export const WA = {
+  /* Automatic sending from 3orsna's own WhatsApp number (the Cloud API).
+     false = couples share invitations from their own WhatsApp; the automatic
+     sending is hidden and refused. To turn it on later: add the WhatsApp
+     secrets (see 00-START-HERE), set this to true and publish. Nothing else changes. */
+  autoSend: false,
   /* 3orsna's WhatsApp number (Laith, Dec 2026). Shown to couples in the guest list.
      Sending uses the Phone Number ID in the WA_PHONE_NUMBER_ID secret, not this. */
   businessNumber: '+962 77 576 2979',

@@ -234,6 +234,14 @@ export async function inviteForRouter(slug, token, userId) {
   cfg.preview = w.status !== 'published';
   cfg.isPrivate = !!w.isPrivate;
   cfg.guest = null;
+  /* What WhatsApp and other apps show when the link is shared (set as page meta tags). */
+  const lang = w.invLang === 'ar' ? 'ar' : 'en';
+  cfg.share = {
+    title: coupleNames(w, lang),
+    description: [dateText(w.weddingDate, lang), w.venue].filter(Boolean).join(' · '),
+    image: safeImg(w.cardImageUrl) || safeImg(w.coverUrl) || '',
+    noindex: !!w.isPrivate || w.status !== 'published'
+  };
   if (token && /^[A-Za-z0-9_-]{10,40}$/.test(token)) {
     const g = await wixData.query(COL.guests).eq('weddingRef', w._id).eq('inviteToken', token).limit(1).find(SA);
     if (g.items[0]) cfg.guest = { name: g.items[0].name, token };
@@ -352,7 +360,9 @@ async function guestWedding(uid) {
 const guestOut = g => ({
   id: g._id, name: g.name, phone: g.phone, rsvpStatus: g.rsvpStatus || 'pending', partySize: g.partySize || 0,
   rsvpAt: g.rsvpAt || null, rsvpSource: g.rsvpSource || '', waStatus: g.waStatus || '', waError: g.waError || '',
-  waLastKind: g.waLastKind || '', waLastSentAt: g.waLastSentAt || null, waLastInbound: g.waLastInbound || ''
+  waLastKind: g.waLastKind || '', waLastSentAt: g.waLastSentAt || null, waLastInbound: g.waLastInbound || '',
+  token: g.inviteToken || '',                      // their personal link: /invite/{slug}?g={token} — RSVPs land on this guest
+  sharedAt: g.sharedAt || null                     // last time the couple shared the invitation with them from their own WhatsApp
 });
 
 /* A reply from someone who isn't on the list — they used the shared link,
@@ -369,8 +379,15 @@ export async function listGuests(uid) {
     wixData.query(COL.guests).eq('weddingRef', w._id).ascending('name').limit(1000).find(SA),
     wixData.query(COL.rsvps).eq('weddingRef', w._id).descending('submittedAt').limit(1000).find(SA)
   ]);
+  // Every guest needs a personal link before it can be shared.
+  for (const g of res.items.filter(g => !g.inviteToken)) {
+    g.inviteToken = newToken();
+    await wixData.update(COL.guests, g, SA).catch(() => {});
+  }
   return {
-    ok: true, items: res.items.map(guestOut), others: rs.items.filter(r => !r.guestRef).map(otherOut), waReady: await isConfigured(), waNumber: WA.businessNumber || '',
+    ok: true, items: res.items.map(guestOut), others: rs.items.filter(r => !r.guestRef).map(otherOut),
+    autoSend: WA.autoSend === true,
+    waReady: WA.autoSend === true && await isConfigured(), waNumber: WA.businessNumber || '',
     wedding: {
       status: w.status || 'draft', slug: w.slug, invLang: w.invLang || 'en',
       names: coupleNames(w, w.invLang === 'ar' ? 'ar' : 'en'), rsvpDeadline: toIso(w.rsvpDeadline),
@@ -379,6 +396,26 @@ export async function listGuests(uid) {
       inviteMessage: w.inviteMessage || defaultInviteMessage(w, w.invLang === 'ar' ? 'ar' : 'en')
     }
   };
+}
+
+/* The couple shared the invitation with this guest from their own WhatsApp. */
+export async function markShared(uid, id) {
+  const { w, error } = await guestWedding(uid);
+  if (error) return { ok: false, reason: error };
+  const g = await wixData.get(COL.guests, clean(id, 60), SA);
+  if (!g || g.weddingRef !== w._id) return { ok: false, reason: 'notFound' };
+  g.sharedAt = new Date();
+  return { ok: true, item: guestOut(await wixData.update(COL.guests, g, SA)) };
+}
+
+/* The invitation message the couple writes once and shares with every guest. */
+export async function saveInviteMessage(uid, text) {
+  const { w, error } = await guestWedding(uid);
+  if (error) return { ok: false, reason: error };
+  const message = clean(text, 600);
+  if (message.length < 3) return { ok: false, reason: 'noMessage' };
+  if (message !== w.inviteMessage) { w.inviteMessage = message; await wixData.update(COL.weddings, w, SA); }
+  return { ok: true };
 }
 
 export async function saveGuest(uid, g) {
@@ -457,6 +494,7 @@ export async function removeGuest(uid, id) {
 /* One batch of WhatsApp sends. The page calls this repeatedly with up to
    WA.batchMax guests at a time, so no single call nears the 14 s limit. */
 export async function sendWhatsApp(uid, ids, kind, note) {
+  if (WA.autoSend !== true) return { ok: false, reason: 'autoSendOff' };      // couples share from their own WhatsApp for now
   const { w, error } = await guestWedding(uid);
   if (error) return { ok: false, reason: error };
   if (!['invite', 'reminder', 'update'].includes(kind)) return { ok: false, reason: 'badKind' };
