@@ -4,7 +4,7 @@
 import wixLocationFrontend from 'wix-location-frontend';
 import { requireRole } from 'public/role-guard';
 import { ROUTES as URLS } from 'public/routes';
-import { listGuests, saveGuest, removeGuest, sendWhatsApp, linkReply } from 'backend/guests.web';
+import { listGuests, saveGuest, removeGuest, sendWhatsApp, linkReply, markShared, saveInviteMessage } from 'backend/guests.web';
 
 import ppLocation from 'wix-location-frontend';
 
@@ -39,6 +39,16 @@ $w.onReady(() => {
         const r = await linkReply(msg.rsvpId, msg.guestId || '').catch(() => ({ ok: false, reason: 'generic' }));
         if (!r.ok) post({ type: '3orsna:linkError', rsvpId: msg.rsvpId, reason: r.reason });
         await refresh();
+        break;
+      }
+      case '3orsna:shared': {                           // shared from the couple's own WhatsApp
+        const r = await markShared(msg.id).catch(() => null);
+        if (r && r.ok) post({ type: '3orsna:guestSaved', item: r.item });
+        break;
+      }
+      case '3orsna:saveMessage': {
+        const r = await saveInviteMessage(msg.text).catch(() => null);
+        post({ type: '3orsna:messageSaved', ok: !!(r && r.ok) });
         break;
       }
       case '3orsna:send': {
