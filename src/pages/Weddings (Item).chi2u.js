@@ -5,6 +5,7 @@
 import wixLocationFrontend from 'wix-location-frontend';
 import wixWindowFrontend from 'wix-window-frontend';
 import { getInvite, submitRsvp } from 'backend/weddings.web';
+import wixSeoFrontend from 'wix-seo-frontend';
 
 import ppLocation from 'wix-location-frontend';
 
@@ -29,6 +30,31 @@ $w.onReady(() => {
       frame.postMessage(res.ok ? { type: '3orsna:rsvpDone', updated: res.updated } : { type: '3orsna:rsvpFailed', reason: res.reason });
     }
   });
+
+  /* The link preview in WhatsApp (and other apps): the invitation card, the
+     couple's names and the date. Returned from onReady so Wix puts the tags in
+     the page before it is sent, which is what WhatsApp reads. */
+  return wedding.then((data) => {
+    const sh = data && data.share;
+    if (!sh) return;
+    const url = `${wixLocationFrontend.baseUrl.replace(/\/$/, '')}/invite/${encodeURIComponent(data.slug || slug)}`;
+    const tags = [
+      { property: 'og:type', content: 'website' },
+      { property: 'og:url', content: url },
+      { property: 'og:title', content: sh.title },
+      { property: 'og:description', content: sh.description },
+      { name: 'description', content: sh.description },
+      { name: 'twitter:card', content: sh.image ? 'summary_large_image' : 'summary' },
+      { name: 'twitter:title', content: sh.title },
+      { name: 'twitter:description', content: sh.description }
+    ];
+    if (sh.image) tags.push({ property: 'og:image', content: sh.image }, { name: 'twitter:image', content: sh.image });
+    if (sh.noindex) tags.push({ name: 'robots', content: 'noindex, nofollow' });     // "Hide from search engines"
+    return Promise.all([
+      wixSeoFrontend.setTitle(sh.title).catch(() => {}),
+      wixSeoFrontend.setMetaTags(tags.filter((t) => t.content)).catch(() => {})
+    ]);
+  }).catch(() => {});
 });
 
 // ----------------------------------------------------------------------------
