@@ -46,6 +46,16 @@ $w.onReady(() => {
         if (r && r.ok) post({ type: '3orsna:guestSaved', item: r.item });
         break;
       }
+      case '3orsna:openWa': {                          // Share on WhatsApp: record it, then open WhatsApp from the page
+        if (typeof msg.url !== 'string' || !/^https:\/\/wa\.me\/\d*\?text=/.test(msg.url)) break;
+        post({ type: '3orsna:waOpening' });
+        if (msg.id) {
+          const r = await markShared(msg.id).catch(() => null);
+          if (r && r.ok) post({ type: '3orsna:guestSaved', item: r.item });
+        }
+        wixLocationFrontend.to(msg.url);
+        break;
+      }
       case '3orsna:saveMessage': {
         const r = await saveInviteMessage(msg.text).catch(() => null);
         post({ type: '3orsna:messageSaved', ok: !!(r && r.ok) });
