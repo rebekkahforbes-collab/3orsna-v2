@@ -47,7 +47,7 @@ $w.onReady(() => {
         break;
       }
       case '3orsna:openWa': {                          // Share on WhatsApp: record it, then open WhatsApp from the page
-        if (typeof msg.url !== 'string' || !/^https:\/\/wa\.me\/\d*\?text=/.test(msg.url)) break;
+        if (typeof msg.url !== 'string' || !/^https:\/\/api\.whatsapp\.com\/send\?(phone=\d+&)?text=/.test(msg.url)) break;
         post({ type: '3orsna:waOpening' });
         if (msg.id) {
           const r = await markShared(msg.id).catch(() => null);
