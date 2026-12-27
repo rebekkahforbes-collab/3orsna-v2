@@ -24,6 +24,9 @@ $w.onReady(() => {
       frame.postMessage({ type: '3orsna:viewport', height: rect.window.height });
       frame.postMessage({ type: '3orsna:invite', data });
     }
+    if (msg.type === '3orsna:calendar' && data.slug) {           // Add to calendar: the page opens the .ics file
+      wixLocationFrontend.to(`${wixLocationFrontend.baseUrl.replace(/\/$/, '')}/_functions/ics/${encodeURIComponent(data.slug)}`);
+    }
     if (msg.type === '3orsna:rsvp') {
       const res = await submitRsvp(Object.assign({}, msg.data, { slug: data.slug, token: data.guest ? data.guest.token : '' }))
         .catch(() => ({ ok: false, reason: 'network' }));

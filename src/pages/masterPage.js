@@ -20,6 +20,10 @@ function realLinks(f) {
         if (!m || typeof m !== 'object') return;
         if (m.type === 'pp:needBase') f.postMessage({ type: 'pp:base', base: ppLocation.baseUrl });
         if (m.type === 'pp:go' && typeof m.path === 'string' && /^\/(?!\/)/.test(m.path)) ppLocation.to(m.path);
+        if (m.type === 'pp:contact' && typeof m.url === 'string' && /^(tel:|mailto:|https:\/\/(wa\.me|api\.whatsapp\.com)\/)/i.test(m.url)) {   // Call / WhatsApp / Email: opened by the page
+            f.postMessage({ type: 'pp:contactAck' });
+            ppLocation.to(m.url);
+        }
     });
 }
 
